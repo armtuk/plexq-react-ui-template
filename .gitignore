@@ -32,3 +32,7 @@ pnpm-debug.log*
 
 # Spike workspaces keep their own deps out of the repo
 spikes/*/node_modules
+
+# Playwright output
+test-results
+playwright-report

@@ -29,3 +29,14 @@ export const field =
       ...(annotations.description === undefined ? {} : { description: annotations.description }),
       ...(annotations.widget === undefined ? {} : { [FieldWidgetId]: annotations.widget }),
     })
+
+export interface Paginated<A> {
+  readonly items: ReadonlyArray<A>
+  readonly page: number
+  readonly pageSize: number
+  readonly total: number
+}
+
+/** Envelope schema for every server-paginated list endpoint: one shape, every entity. */
+export const paginated = <A, I, R>(item: Schema.Schema<A, I, R>): Schema.Schema<Paginated<A>, Paginated<I>, R> =>
+  Schema.Struct({ items: Schema.Array(item), page: Schema.Number, pageSize: Schema.Number, total: Schema.Number })

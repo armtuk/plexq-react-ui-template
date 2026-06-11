@@ -28,6 +28,25 @@ commands:
           paths:
             - ~/.pnpm-store
 
+  # The official Playwright image ships Node < 24 (our engines floor), so we stay
+  # on cimg/node and install Chromium, cached on the @playwright/test version.
+  install_playwright_chromium:
+    description: Install Playwright Chromium with a version-keyed browser cache
+    steps:
+      - run:
+          name: Resolve Playwright version for the cache key
+          command: node -e "console.log(require('@playwright/test/package.json').version)" > .playwright-version
+      - restore_cache:
+          keys:
+            - playwright-browsers-v1-{{ checksum ".playwright-version" }}
+      - run:
+          name: Install Chromium
+          command: pnpm exec playwright install --with-deps chromium
+      - save_cache:
+          key: playwright-browsers-v1-{{ checksum ".playwright-version" }}
+          paths:
+            - ~/.cache/ms-playwright
+
 jobs:
   lint:
     executor: node
@@ -47,6 +66,43 @@ jobs:
           name: TypeScript typecheck
           command: pnpm typecheck
 
+  test-unit:
+    executor: node
+    steps:
+      - checkout
+      - install_deps
+      - run:
+          name: Unit tests (vitest, node project)
+          command: pnpm test:unit
+
+  test-component:
+    executor: node
+    steps:
+      - checkout
+      - install_deps
+      - install_playwright_chromium
+      - run:
+          name: Component tests (vitest browser mode, Chromium)
+          command: pnpm test:component
+
+  e2e:
+    executor: node
+    steps:
+      - checkout
+      - install_deps
+      - install_playwright_chromium
+      - run:
+          name: E2E tests (Playwright against the production preview)
+          command: pnpm e2e
+      # Traces are the artifact of record — the HTML report is a service-worker
+      # SPA and does not render under CircleCI's cross-origin artifact hosting.
+      - store_artifacts:
+          path: test-results
+          when: always
+      - store_artifacts:
+          path: playwright-report
+          when: always
+
   build:
     executor: node
     steps:
@@ -63,7 +119,18 @@ workflows:
     jobs:
       - lint
       - typecheck
-      - build:
+      - test-unit
+      - test-component:
           requires:
             - lint
             - typecheck
+            - test-unit
+      - e2e:
+          requires:
+            - lint
+            - typecheck
+            - test-unit
+      - build:
+          requires:
+            - test-component
+            - e2e

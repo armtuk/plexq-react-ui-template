@@ -1,0 +1,21 @@
+{
+  "items": [
+    {
+      "id": "user-admin",
+      "name": "Ada Lovelace",
+      "email": "admin@example.com",
+      "role": "admin",
+      "createdAt": "2026-01-05T09:00:00.000Z"
+    },
+    {
+      "id": "user-7",
+      "name": "Grace Hopper",
+      "email": "grace.hopper@example.com",
+      "role": "member",
+      "createdAt": "2025-03-14T10:30:00.000Z"
+    }
+  ],
+  "page": 1,
+  "pageSize": 10,
+  "total": 2
+}

@@ -8,6 +8,7 @@ import { Either, ParseResult, Schema } from "effect"
 const Env = Schema.Struct({
   VITE_API_URL: Schema.optionalWith(Schema.String, { default: () => "/api" }),
   VITE_APP_NAME: Schema.optionalWith(Schema.String, { default: () => "plexq-template" }),
+  VITE_API_MOCK: Schema.optionalWith(Schema.BooleanFromString, { default: () => import.meta.env.DEV }),
 })
 export type Env = typeof Env.Type
 

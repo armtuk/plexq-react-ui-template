@@ -1,0 +1,12 @@
+{
+  "accessToken": "mock-access-1",
+  "refreshToken": "mock-refresh-1",
+  "expiresIn": 900,
+  "user": {
+    "id": "user-admin",
+    "name": "Ada Lovelace",
+    "email": "admin@example.com",
+    "role": "admin",
+    "createdAt": "2026-01-05T09:00:00.000Z"
+  }
+}
