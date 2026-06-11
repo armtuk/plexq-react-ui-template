@@ -1,0 +1,34 @@
+# Dependencies / build output
+node_modules
+dist
+dist-ssr
+*.tsbuildinfo
+
+# Local env files (keep .env.example)
+.env
+.env.*
+!.env.example
+*.local
+
+# Editor / OS noise
+.DS_Store
+*.swp
+.idea
+.vscode/*
+!.vscode/extensions.json
+
+# Logs
+logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Local AI configuration — never commit (global rule)
+/.agents/
+/.claude/
+/CLAUDE.md
+/AGENTS.md
+/NOW.md
+
+# Spike workspaces keep their own deps out of the repo
+spikes/*/node_modules

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:best-practices"],
+  "platformAutomerge": true,
+  "packageRules": [
+    {
+      "description": "Group and automerge non-major updates once CI is green; pre-1.0 lines excluded (semver gives no compat promise below 1.0)",
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchCurrentVersion": "!/^0/",
+      "groupName": "non-major dependencies",
+      "automerge": true
+    },
+    {
+      "description": "@dnd-kit's next-gen rewrite is pre-stable — we deliberately stay on @dnd-kit/core 6.x",
+      "matchPackageNames": ["@dnd-kit/react"],
+      "enabled": false
+    }
+  ]
+}
