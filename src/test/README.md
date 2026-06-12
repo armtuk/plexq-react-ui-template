@@ -18,8 +18,11 @@ root vite config so TSX, the router plugin, and Tailwind all apply).
   `renderRoute(path)` renders the real route tree over memory history and returns
   `{ screen, router }` — assert location via `router.state.location`, **never**
   `window.location` (vitest#7424). `render` is async — always `await`.
-- **`i18n.ts`** — minimal i18next test instance (`lng: "cimode"` echoes keys).
-  RUT-88 swaps in the typed bootstrap; the provider wiring here stays.
+- **`i18n.ts`** — i18next test instance initialized synchronously with the REAL
+  `en` + `fr` resources (all namespaces bundled), so tests assert the strings users
+  read and the language-switch test can flip to `fr`. It shares the app's
+  `syncDocumentLanguage` listener, so `<html lang>` behavior is the same code under
+  test. Keys are typed (CustomTypeOptions is global — selector form only).
 - **`fixtures.browser.ts`** — component tests import `test`/`expect` **from here,
   never from bare `vitest`**. The auto fixture reseeds the db and starts the MSW
   worker per test, and resets per-test overrides after (vitest#6690: no setupFiles

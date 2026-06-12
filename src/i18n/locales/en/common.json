@@ -1,0 +1,47 @@
+{
+  "appName": "plexq-template",
+  "skipToContent": "Skip to content",
+  "nav": {
+    "main": "Main navigation",
+    "dashboard": "Dashboard",
+    "company": "Company",
+    "about": "About",
+    "privacy": "Privacy",
+    "toggleSidebar": "Toggle sidebar"
+  },
+  "language": {
+    "switcherLabel": "Change language"
+  },
+  "errors": {
+    "notFound": {
+      "title": "Page not found",
+      "body": "The page you are looking for does not exist.",
+      "bodyWithPath": "Nothing exists at /{{path}}.",
+      "home": "Back to the dashboard"
+    },
+    "forbidden": {
+      "title": "Access denied",
+      "body": "You do not have permission to view this page.",
+      "home": "Back to the dashboard"
+    },
+    "errorPage": {
+      "title": "Something went wrong",
+      "body": "An unexpected error interrupted this page. Retrying usually fixes it.",
+      "retry": "Retry",
+      "reload": "Reload the page",
+      "detail": "Technical detail"
+    }
+  },
+  "pending": {
+    "loading": "Loading page"
+  },
+  "toast": {
+    "close": "Close notification"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "intro": "This dashboard is a stub — widgets land in a later story.",
+    "toastDemo": "Show demo toast",
+    "toastDemoMessage": "Toasts are localized and announced politely."
+  }
+}

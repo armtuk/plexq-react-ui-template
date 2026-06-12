@@ -6,10 +6,18 @@ import { paginated } from "~/lib/schema.ts"
 import { expect, test } from "~/test/fixtures.browser.ts"
 import { renderRoute } from "~/test/render.tsx"
 
-test("renders the app name heading at /", async () => {
+test("renders the dashboard heading at /", async () => {
   const { screen, router } = await renderRoute("/")
-  await expect.element(screen.getByRole("heading", { name: "plexq-template" })).toBeVisible()
+  await expect.element(screen.getByRole("heading", { name: "Dashboard" })).toBeVisible()
   expect(router.state.location.pathname).toBe("/")
+})
+
+test("the toast demo shows a localized toast announced politely", async () => {
+  const { screen } = await renderRoute("/")
+  await screen.getByRole("button", { name: "Show demo toast" }).click()
+  const toast = screen.getByText("Toasts are localized and announced politely.")
+  await expect.element(toast).toBeVisible()
+  expect(toast.element().closest('[aria-live="polite"]')).not.toBeNull()
 })
 
 test("a slow mock response does not block rendering (worker.use override demo)", async ({ worker }) => {
@@ -21,14 +29,14 @@ test("a slow mock response does not block rendering (worker.use override demo)",
   )
   const pending = fetch("/api/users")
   const { screen } = await renderRoute("/")
-  await expect.element(screen.getByRole("heading", { name: "plexq-template" })).toBeVisible()
+  await expect.element(screen.getByRole("heading", { name: "Dashboard" })).toBeVisible()
   const page = Schema.decodeUnknownSync(paginated(User))(await (await pending).json())
   expect(page.total).toBe(0)
 })
 
-test("the index page has no axe violations", async () => {
+test("the dashboard inside the shell has no axe violations", async () => {
   const { screen } = await renderRoute("/")
-  await expect.element(screen.getByRole("heading", { name: "plexq-template" })).toBeVisible()
+  await expect.element(screen.getByRole("heading", { name: "Dashboard" })).toBeVisible()
   const results = await axe.run(screen.container)
   expect(results.violations).toEqual([])
 })

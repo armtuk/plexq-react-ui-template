@@ -1,0 +1,12 @@
+{
+  "about": {
+    "title": "À propos",
+    "intro": "plexq React UI Template est une implémentation de référence : chaque page existe pour démontrer une décision exemplaire, avec sa justification écrite.",
+    "body": "Cette page est publique — elle s'affiche hors de toute barrière d'authentification, dans la même coquille, et ses traductions se chargent paresseusement via l'espace de noms legal."
+  },
+  "privacy": {
+    "title": "Politique de confidentialité",
+    "intro": "Cette application de démonstration enregistre vos préférences d'interface (langue, état de la barre latérale) dans le stockage local de votre navigateur.",
+    "body": "Aucune donnée ne quitte votre machine : l'API est un service worker simulé embarqué, et aucun outil d'analyse ou de suivi n'est inclus."
+  }
+}

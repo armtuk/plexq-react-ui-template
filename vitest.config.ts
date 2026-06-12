@@ -26,7 +26,14 @@ export default mergeConfig(
           test: {
             name: "browser",
             include: ["src/**/*.test.tsx"],
-            browser: { enabled: true, provider: playwright(), instances: [{ browser: "chromium" }] },
+            // Desktop viewport: the default 414px width is below the sidebar's md breakpoint,
+            // which would swap the sidebar for the (closed) mobile sheet in every test.
+            browser: {
+              enabled: true,
+              provider: playwright(),
+              viewport: { width: 1280, height: 800 },
+              instances: [{ browser: "chromium" }],
+            },
           },
         },
       ],

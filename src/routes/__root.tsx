@@ -1,22 +1,56 @@
 import type { QueryClient } from "@tanstack/react-query"
-import { createRootRouteWithContext, type ErrorComponentProps, Outlet } from "@tanstack/react-router"
-import type { ReactElement } from "react"
+import { createRootRouteWithContext, Outlet } from "@tanstack/react-router"
+import { lazy, type ReactElement, Suspense } from "react"
+import { useTranslation } from "react-i18next"
+import { NotFoundPage } from "~/components/errors/not-found-page.tsx"
+import { AppSidebar } from "~/components/shell/app-sidebar.tsx"
+import { Header } from "~/components/shell/header.tsx"
+import { SidebarInset, SidebarProvider } from "~/components/ui/sidebar.tsx"
+import { Toaster } from "~/components/ui/sonner.tsx"
+import { usePrefsStore } from "~/stores/prefs.ts"
 
 interface RouterContext {
   queryClient: QueryClient
 }
 
-const RootComponent = (): ReactElement => <Outlet />
+// Dev-only and lazy so devtools never reach the production bundle; excluded from
+// vitest browser mode too (MODE === "test") to keep axe audits about the app.
+const showDevtools = import.meta.env.DEV && import.meta.env.MODE !== "test"
+const RouterDevtools = showDevtools
+  ? lazy(async () => ({ default: (await import("@tanstack/react-router-devtools")).TanStackRouterDevtools }))
+  : (): null => null
 
-// Stub only — the styled, localized error surface lands in app-shell-i18n (RUT-88).
-const RootErrorComponent = ({ error }: ErrorComponentProps): ReactElement => (
-  <main role="alert" className="mx-auto max-w-xl p-8">
-    <h1 className="text-xl font-semibold">Something went wrong</h1>
-    <pre className="mt-4 whitespace-pre-wrap text-sm">{error.message}</pre>
-  </main>
-)
+const RootLayout = (): ReactElement => {
+  const { t } = useTranslation()
+  const sidebarOpen = usePrefsStore((state) => state.sidebarOpen)
+  const setSidebarOpen = usePrefsStore((state) => state.setSidebarOpen)
+
+  return (
+    <>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:rounded-md focus:bg-background focus:p-2 focus:ring-2 focus:ring-ring"
+      >
+        {t(($) => $.skipToContent)}
+      </a>
+      <SidebarProvider open={sidebarOpen} onOpenChange={setSidebarOpen}>
+        <AppSidebar />
+        <SidebarInset>
+          <Header />
+          <main id="main-content" className="flex-1">
+            <Outlet />
+          </main>
+        </SidebarInset>
+      </SidebarProvider>
+      <Toaster closeButton toastOptions={{ classNames: { toast: "cn-toast" }, closeButtonAriaLabel: t(($) => $.toast.close) }} />
+      <Suspense>
+        <RouterDevtools />
+      </Suspense>
+    </>
+  )
+}
 
 export const Route = createRootRouteWithContext<RouterContext>()({
-  component: RootComponent,
-  errorComponent: RootErrorComponent,
+  component: RootLayout,
+  notFoundComponent: () => <NotFoundPage />,
 })

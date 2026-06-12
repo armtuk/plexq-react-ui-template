@@ -1,0 +1,47 @@
+{
+  "appName": "plexq-template",
+  "skipToContent": "Aller au contenu",
+  "nav": {
+    "main": "Navigation principale",
+    "dashboard": "Tableau de bord",
+    "company": "Entreprise",
+    "about": "À propos",
+    "privacy": "Confidentialité",
+    "toggleSidebar": "Basculer la barre latérale"
+  },
+  "language": {
+    "switcherLabel": "Changer de langue"
+  },
+  "errors": {
+    "notFound": {
+      "title": "Page introuvable",
+      "body": "La page que vous recherchez n'existe pas.",
+      "bodyWithPath": "Rien n'existe à /{{path}}.",
+      "home": "Retour au tableau de bord"
+    },
+    "forbidden": {
+      "title": "Accès refusé",
+      "body": "Vous n'avez pas la permission de voir cette page.",
+      "home": "Retour au tableau de bord"
+    },
+    "errorPage": {
+      "title": "Une erreur est survenue",
+      "body": "Une erreur inattendue a interrompu cette page. Réessayer corrige généralement le problème.",
+      "retry": "Réessayer",
+      "reload": "Recharger la page",
+      "detail": "Détail technique"
+    }
+  },
+  "pending": {
+    "loading": "Chargement de la page"
+  },
+  "toast": {
+    "close": "Fermer la notification"
+  },
+  "dashboard": {
+    "title": "Tableau de bord",
+    "intro": "Ce tableau de bord est une ébauche — les widgets arrivent dans une prochaine story.",
+    "toastDemo": "Afficher un toast de démonstration",
+    "toastDemoMessage": "Les toasts sont localisés et annoncés poliment."
+  }
+}

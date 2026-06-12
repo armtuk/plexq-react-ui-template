@@ -1,22 +1,12 @@
 import "./styles.css"
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { createRouter, RouterProvider } from "@tanstack/react-router"
+import { QueryClientProvider } from "@tanstack/react-query"
+import { RouterProvider } from "@tanstack/react-router"
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 // Env import stays first: validation must fail the boot before any render.
 import { env } from "~/config/env.ts"
-import { routeTree } from "./routeTree.gen.ts"
-
-const queryClient = new QueryClient()
-
-// defaultPreloadStaleTime: 0 is required so the Router never skips loaders — TanStack Query owns staleness.
-const router = createRouter({ routeTree, context: { queryClient }, defaultPreload: "intent", defaultPreloadStaleTime: 0 })
-
-declare module "@tanstack/react-router" {
-  interface Register {
-    router: typeof router
-  }
-}
+import { i18nReady } from "~/i18n/index.ts"
+import { queryClient, router } from "~/router.tsx"
 
 const rootElement = document.getElementById("root")
 if (rootElement === null) {
@@ -40,4 +30,5 @@ const renderApp = (): void => {
   )
 }
 
-void enableMocking().then(renderApp)
+// i18n must resolve before the first render too — pre-init means no Suspense flicker.
+void Promise.all([i18nReady, enableMocking()]).then(renderApp)
