@@ -24,7 +24,14 @@ npm-debug.log*
 pnpm-debug.log*
 
 # Local AI configuration — never commit (global rule)
-/.agents/
+/.agents/*.md
+/.agents/code-examples
+/.agents/frameworks
+/.agents/guidance
+/.agents/languages
+/.agents/project-tooling
+/.agents/skills
+/.agents/plans/.active
 /.claude/
 /CLAUDE.md
 /AGENTS.md
