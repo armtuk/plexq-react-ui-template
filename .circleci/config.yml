@@ -35,13 +35,13 @@ commands:
     steps:
       - run:
           name: Resolve Playwright version for the cache key
-          command: node -e "console.log(require('@playwright/test/package.json').version)" > .playwright-version
+          command: pnpm --filter @plexq/web exec node -e "console.log(require('@playwright/test/package.json').version)" > .playwright-version
       - restore_cache:
           keys:
             - playwright-browsers-v1-{{ checksum ".playwright-version" }}
       - run:
           name: Install Chromium
-          command: pnpm exec playwright install --with-deps chromium
+          command: pnpm --filter @plexq/web exec playwright install --with-deps chromium
       - save_cache:
           key: playwright-browsers-v1-{{ checksum ".playwright-version" }}
           paths:
@@ -97,10 +97,10 @@ jobs:
       # Traces are the artifact of record — the HTML report is a service-worker
       # SPA and does not render under CircleCI's cross-origin artifact hosting.
       - store_artifacts:
-          path: test-results
+          path: apps/web/test-results
           when: always
       - store_artifacts:
-          path: playwright-report
+          path: apps/web/playwright-report
           when: always
 
   build:
@@ -112,7 +112,7 @@ jobs:
           name: Production build
           command: pnpm build
       - store_artifacts:
-          path: dist
+          path: apps/web/dist
 
 workflows:
   ci:

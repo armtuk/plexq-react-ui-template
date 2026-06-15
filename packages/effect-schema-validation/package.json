@@ -1,0 +1,37 @@
+{
+  "name": "@plexq/effect-schema-validation",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An Effect Schema validation pipe and createEffectDto factory for NestJS — the Effect-Schema analogue of @anatine/zod-nestjs's ZodValidationPipe.",
+  "license": "MIT",
+  "type": "commonjs",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:unit": "vitest run"
+  },
+  "peerDependencies": {
+    "@nestjs/common": ">=10",
+    "effect": ">=3.10"
+  },
+  "devDependencies": {
+    "@nestjs/common": "^11.0.0",
+    "effect": "^3.21.3",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.8"
+  }
+}

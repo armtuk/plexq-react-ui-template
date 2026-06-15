@@ -4,6 +4,10 @@ dist
 dist-ssr
 *.tsbuildinfo
 
+# Turborepo / TanStack Router plugin caches
+.turbo
+.tanstack
+
 # Local env files (keep .env.example)
 .env
 .env.*
