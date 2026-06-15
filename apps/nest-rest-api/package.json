@@ -1,9 +1,9 @@
 {
-  "name": "@plexq/api",
+  "name": "@plexq/nest-rest-api",
   "version": "0.1.0",
   "private": true,
   "type": "commonjs",
-  "description": "NestJS API service — demonstrates @plexq/effect-schema-validation's EffectValidationPipe on a real request pipeline.",
+  "description": "NestJS REST API service — demonstrates @plexq/effect-schema-validation's EffectValidationPipe on a real request pipeline.",
   "scripts": {
     "build": "nest build",
     "dev": "nest start --watch",

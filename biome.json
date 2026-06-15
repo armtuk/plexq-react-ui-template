@@ -24,7 +24,7 @@
   "css": { "parser": { "tailwindDirectives": true } },
   "overrides": [
     {
-      "includes": ["apps/api/**"],
+      "includes": ["apps/nest-rest-api/**"],
       "linter": { "rules": { "style": { "useImportType": "off" } } }
     }
   ]

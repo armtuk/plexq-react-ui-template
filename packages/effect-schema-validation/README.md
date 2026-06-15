@@ -63,6 +63,6 @@ planted (exactly how `ZodValidationPipe` reads `metatype.zodSchema`). Then:
 ## Notes
 
 - Because the pipe relies on `emitDecoratorMetadata`, consuming apps must run a transform
-  that emits it — `tsc`/`nest build` do; under Vitest use the SWC plugin (see `apps/api`).
+  that emits it — `tsc`/`nest build` do; under Vitest use the SWC plugin (see `apps/nest-rest-api`).
 - This is a tsc-emitted CommonJS package (NodeNext); `.ts` import extensions are rewritten
   to `.js` on build via `rewriteRelativeImportExtensions`.

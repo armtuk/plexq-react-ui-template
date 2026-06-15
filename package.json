@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Turborepo monorepo: a reference React SPA (apps/web), a NestJS API (apps/api), and shared packages — including an Effect Schema validation pipe for NestJS.",
+  "description": "Turborepo monorepo: a reference React SPA (apps/web), NestJS API services (apps/nest-rest-api, …), and shared packages — including an Effect Schema validation pipe for NestJS.",
   "engines": {
     "node": ">=24"
   },

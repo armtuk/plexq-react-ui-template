@@ -15,7 +15,7 @@ auth states. Auth → page data → render ordering is structural (TanStack Rout
 ```text
 apps/
   web/                          the reference React SPA (Vite 8, MSW-backed; see apps/web)
-  api/                          a NestJS service demonstrating the validation pipe
+  nest-rest-api/                a NestJS REST service demonstrating the validation pipe
 packages/
   effect-schema-validation/     EffectValidationPipe + createEffectDto for NestJS
 ```
@@ -36,14 +36,14 @@ pnpm test       # turbo test (unit + component) across every package
 pnpm e2e        # Playwright end-to-end + axe (web)
 ```
 
-`pnpm <task> --filter @plexq/web` (or `@plexq/api`, `@plexq/effect-schema-validation`) scopes
-a task to one package.
+`pnpm <task> --filter @plexq/web` (or `@plexq/nest-rest-api`, `@plexq/effect-schema-validation`)
+scopes a task to one package.
 
 The web app has no backend to set up — MSW v2 is its API (dev, tests, and demo share one
 handler set). Its environment variables are validated at boot by `apps/web/src/config/env.ts`;
 every variable is documented in `apps/web/.env.example`, and a missing required variable fails
-the boot with an error naming it. The `apps/api` NestJS service is a separate, optional
-demonstration of `@plexq/effect-schema-validation` and does not back the SPA.
+the boot with an error naming it. The `apps/nest-rest-api` NestJS service is a separate,
+optional demonstration of `@plexq/effect-schema-validation` and does not back the SPA.
 
 ## Stack
 
@@ -83,7 +83,7 @@ apps/web/
     lib/             app-wide plumbing (cn, schema helpers, Effect runtime)
     routes/          TanStack Router file-based routes
   e2e/               Playwright end-to-end + accessibility audits
-apps/api/            NestJS service exercising the validation pipe (cats resource)
+apps/nest-rest-api/  NestJS REST service exercising the validation pipe (cats resource)
 packages/
   effect-schema-validation/   EffectValidationPipe + createEffectDto (see its README)
 docs/decisions/      Architecture Decision Records
