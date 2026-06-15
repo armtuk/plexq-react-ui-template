@@ -37,9 +37,9 @@ pnpm-debug.log*
 /.agents/skills
 /.agents/plans/.active
 /.claude/
-/CLAUDE.md
 /AGENTS.md
 /NOW.md
+# CLAUDE.md is intentionally tracked: it documents the monorepo for contributors.
 
 # Spike workspaces keep their own deps out of the repo
 spikes/*/node_modules
