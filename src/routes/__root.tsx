@@ -7,10 +7,12 @@ import { AppSidebar } from "~/components/shell/app-sidebar.tsx"
 import { Header } from "~/components/shell/header.tsx"
 import { SidebarInset, SidebarProvider } from "~/components/ui/sidebar.tsx"
 import { Toaster } from "~/components/ui/sonner.tsx"
+import type { AuthContext } from "~/features/auth/adapter.ts"
 import { usePrefsStore } from "~/stores/prefs.ts"
 
 interface RouterContext {
   queryClient: QueryClient
+  auth: AuthContext
 }
 
 // Dev-only and lazy so devtools never reach the production bundle; excluded from

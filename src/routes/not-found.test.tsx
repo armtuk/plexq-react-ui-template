@@ -1,8 +1,10 @@
 import axe from "axe-core"
+import { loginAs } from "~/test/auth.ts"
 import { expect, test } from "~/test/fixtures.browser.ts"
 import { renderRoute } from "~/test/render.tsx"
 
 test("an unknown URL shows the localized 404 naming the path, with a way home", async () => {
+  loginAs("member")
   const { screen, router } = await renderRoute("/nope")
   await expect.element(screen.getByRole("heading", { name: "Page not found" })).toBeVisible()
   await expect.element(screen.getByText("Nothing exists at /nope.")).toBeVisible()

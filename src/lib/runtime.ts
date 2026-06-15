@@ -1,5 +1,5 @@
-import { FetchHttpClient, type HttpClient } from "@effect/platform"
-import { Cause, type Effect, Exit, ManagedRuntime, Schema } from "effect"
+import { FetchHttpClient, type HttpClient, type HttpClientResponse } from "@effect/platform"
+import { Cause, Effect, Exit, ManagedRuntime, Schema } from "effect"
 
 /**
  * The app runtime (ADR 0002): FetchHttpClient provides HttpClient over global
@@ -18,11 +18,25 @@ export const runEffect = async <A, E>(effect: Effect.Effect<A, E, HttpClient.Htt
   throw Cause.squash(exit.cause)
 }
 
-/**
- * The normalized request error channel. Auth wiring and the full request layer
- * land in auth-core-gating (RUT-89); this placeholder fixes the error contract.
- */
+/** The normalized request error channel — every request failure surfaces as one of these. */
 export class ApiError extends Schema.TaggedError<ApiError>()("ApiError", {
   status: Schema.Number,
   message: Schema.String,
 }) {}
+
+const ErrorBody = Schema.Struct({ status: Schema.Number, message: Schema.String })
+
+/** Fails with the response body decoded into ApiError; unreadable bodies fall back to the status line. */
+export const apiErrorFromResponse = (response: HttpClientResponse.HttpClientResponse): Effect.Effect<never, ApiError> =>
+  response.json.pipe(
+    Effect.flatMap(Schema.decodeUnknown(ErrorBody)),
+    Effect.map((body) => new ApiError(body)),
+    Effect.catchAll(() =>
+      Effect.succeed(new ApiError({ status: response.status, message: `Request failed with status ${response.status}` })),
+    ),
+    Effect.flatMap(Effect.fail),
+  )
+
+/** Collapses transport/decode errors into the normalized channel; ApiError passes through untouched. */
+export const toApiError = (error: unknown): ApiError =>
+  error instanceof ApiError ? error : new ApiError({ status: 0, message: error instanceof Error ? error.message : String(error) })

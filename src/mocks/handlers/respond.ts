@@ -1,5 +1,6 @@
 import { Either, ParseResult, Schema } from "effect"
 import { HttpResponse } from "msw"
+import { decodeMockJwt, isTokenFresh, type MockJwtClaims } from "~/features/auth/jwt.ts"
 import { mockApiLog } from "~/mocks/log.ts"
 
 /**
@@ -31,6 +32,36 @@ export const decodeRequestBody =
       onRight: (value) => ({ status: "success" as const, value }),
     })
   }
+
+export interface RequireAuthSuccess {
+  status: "success"
+  claims: MockJwtClaims
+}
+
+export interface RequireAuthFailure {
+  status: "failure"
+  response: Response
+}
+
+export type RequireAuthResult = RequireAuthSuccess | RequireAuthFailure
+
+/** Bearer gate for protected endpoints — mirrors DecodeRequestResult: failures are response values, never throws. */
+export const requireAuth = (request: Request): RequireAuthResult => {
+  const token = bearerTokenOf(request)
+  const claims = token === undefined ? undefined : decodeMockJwt(token)
+  if (claims === undefined) {
+    return { status: "failure", response: errorResponse(401, "Missing or invalid bearer token — obtain one via /api/auth/login") }
+  }
+  if (!isTokenFresh(claims, Date.now())) {
+    return { status: "failure", response: errorResponse(401, "The access token has expired — rotate it via /api/auth/refresh") }
+  }
+  return { status: "success", claims }
+}
+
+const bearerTokenOf = (request: Request): string | undefined => {
+  const header = request.headers.get("Authorization")
+  return header?.startsWith("Bearer ") ? header.slice("Bearer ".length) : undefined
+}
 
 const badRequestResponse = (body: unknown, error: ParseResult.ParseError): Response => {
   const message = `Invalid request body ${truncate(JSON.stringify(body))}: ${formatIssues(error)}`

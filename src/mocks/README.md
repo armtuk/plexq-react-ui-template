@@ -50,11 +50,15 @@ helpers) so the retried request succeeds.
 
 ## Auth model
 
-Only the seeded credential pair logs in: `admin@example.com` / `Pa55word!`
-(`seed.ts` → `knownLogin`). Tokens are stateless —
-`mock-access-<n>` / `mock-refresh-<n>` — and `/api/auth/refresh` rotates by
-parsing the generation out of the presented token, so rotation is a pure function
-with no token store. Email verification accepts `mock-verify-token`.
+Two seeded credential pairs log in — `admin@example.com` (admin) and
+`member@example.com` (member), both `Pa55word!` (`seed.ts` → `knownLogins`) — so
+RBAC is demonstrable. Tokens are JWT-shaped but unsigned
+(`header.payload.mock-signature`, codec in `src/features/auth/jwt.ts`); the claims
+carry `sub`/`email`/`role`/`generation`/`exp`. `/api/auth/refresh` rotates by
+incrementing the `generation` claim of the presented token, so rotation stays a
+pure function with no token store. `/api/users*` requires a fresh bearer
+(`requireAuth` in `handlers/respond.ts`) — 401s name the endpoint to use next.
+Email verification accepts `mock-verify-token`.
 
 ## Adding an entity
 

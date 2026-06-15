@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { defaultPersistedPrefs, migratePrefs, type PrefsStore, partializePrefs, usePrefsStore } from "~/stores/prefs.ts"
+import { defaultPersistedPrefs, migratePrefs, partializePrefs, usePrefsStore } from "~/stores/prefs.ts"
 
 describe("migratePrefs", () => {
   it("fills missing fields with defaults when upgrading a v0 payload", () => {
@@ -17,9 +17,9 @@ describe("migratePrefs", () => {
 })
 
 describe("partializePrefs", () => {
-  it("persists only language and sidebarOpen — never the session", () => {
+  it("persists only language and sidebarOpen", () => {
     const state = usePrefsStore.getState()
-    expect(partializePrefs({ ...state, session: null })).toEqual({ language: state.language, sidebarOpen: state.sidebarOpen })
+    expect(partializePrefs(state)).toEqual({ language: state.language, sidebarOpen: state.sidebarOpen })
   })
 
   it("drops action functions from the persisted payload", () => {
@@ -42,8 +42,7 @@ describe("prefs store actions", () => {
     usePrefsStore.getState().setSidebarOpen(true)
   })
 
-  it("rejects nothing at the type level but never persists session state", () => {
-    const stored: keyof PrefsStore = "session"
-    expect(Object.keys(partializePrefs(usePrefsStore.getState()))).not.toContain(stored)
+  it("persists exactly the PersistedPrefs keys and nothing else", () => {
+    expect(Object.keys(partializePrefs(usePrefsStore.getState())).sort()).toEqual(["language", "sidebarOpen"])
   })
 })

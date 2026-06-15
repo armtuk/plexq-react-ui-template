@@ -1,8 +1,10 @@
 import { usePrefsStore } from "~/stores/prefs.ts"
+import { loginAs } from "~/test/auth.ts"
 import { expect, test } from "~/test/fixtures.browser.ts"
 import { renderRoute } from "~/test/render.tsx"
 
 test("the menu marks the current language as checked", async () => {
+  loginAs("admin")
   const { screen } = await renderRoute("/")
   await screen.getByRole("button", { name: "Change language" }).click()
   await expect.element(screen.getByRole("menuitemradio", { name: "English" })).toHaveAttribute("aria-checked", "true")
@@ -10,6 +12,7 @@ test("the menu marks the current language as checked", async () => {
 })
 
 test("switching to French updates all chrome live, syncs <html lang>, persists, and switches back", async () => {
+  loginAs("admin")
   const { screen } = await renderRoute("/")
   await expect.element(screen.getByRole("heading", { name: "Dashboard" })).toBeVisible()
 

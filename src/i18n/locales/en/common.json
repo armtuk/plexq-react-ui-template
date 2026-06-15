@@ -4,10 +4,30 @@
   "nav": {
     "main": "Main navigation",
     "dashboard": "Dashboard",
+    "admin": "Admin",
     "company": "Company",
     "about": "About",
     "privacy": "Privacy",
     "toggleSidebar": "Toggle sidebar"
+  },
+  "login": {
+    "title": "Sign in",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "emailRequired": "Enter your email.",
+    "passwordRequired": "Enter your password.",
+    "invalidCredentials": "Email or password is incorrect.",
+    "demoHint": "Demo logins: admin@example.com or member@example.com — password Pa55word!"
+  },
+  "account": {
+    "menuLabel": "Account menu for {{name}}",
+    "logout": "Sign out"
+  },
+  "admin": {
+    "title": "Admin",
+    "intro": "Only administrators can see this page — the _admin layout guards it before anything renders."
   },
   "language": {
     "switcherLabel": "Change language"
@@ -30,7 +50,8 @@
       "retry": "Retry",
       "reload": "Reload the page",
       "detail": "Technical detail"
-    }
+    },
+    "sessionExpired": "Your session has expired — please sign in again."
   },
   "pending": {
     "loading": "Loading page"
@@ -41,6 +62,7 @@
   "dashboard": {
     "title": "Dashboard",
     "intro": "This dashboard is a stub — widgets land in a later story.",
+    "userCount": "{{count}} registered users",
     "toastDemo": "Show demo toast",
     "toastDemoMessage": "Toasts are localized and announced politely."
   }

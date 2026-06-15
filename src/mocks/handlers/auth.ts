@@ -1,5 +1,6 @@
 import { Schema } from "effect"
 import { HttpResponse, http } from "msw"
+import { accessTokenTtlSeconds, decodeMockJwt, encodeMockJwt, isTokenFresh, refreshTokenTtlSeconds } from "~/features/auth/jwt.ts"
 import {
   LoginRequest,
   PasswordResetRequest,
@@ -13,20 +14,24 @@ import {
 import type { User } from "~/features/users/schema.ts"
 import { usersCollection } from "~/mocks/db.ts"
 import { decodeRequestBody, errorResponse } from "~/mocks/handlers/respond.ts"
-import { knownLogin } from "~/mocks/seed.ts"
+import { knownLogins } from "~/mocks/seed.ts"
 
 /**
- * Auth endpoints. Tokens are stateless: "mock-(access|refresh)-<generation>",
- * so refresh rotation is a pure function of the presented token — no token
- * store to drift. Only the seeded admin credential pair logs in.
+ * Auth endpoints. Tokens are JWT-shaped and stateless: the claims carry the
+ * user plus a `generation` counter, so refresh rotation is a pure function of
+ * the presented token — no token store to drift. Two seeded credential pairs
+ * log in (admin + member) so RBAC is demonstrable.
  */
 export const authHandlers = [
   http.post("*/api/auth/login", async ({ request }) => {
     const decoded = await decodeLogin(request)
     if (decoded.status === "failure") return decoded.response
-    const user = findKnownUser()
-    if (user === undefined || decoded.value.email !== knownLogin.email || decoded.value.password !== knownLogin.password) {
-      return errorResponse(401, `Invalid credentials for "${decoded.value.email}" — the mock API accepts only the seeded admin login`)
+    const user = userForCredentials(decoded.value)
+    if (user === undefined) {
+      return errorResponse(
+        401,
+        `Invalid credentials for "${decoded.value.email}" — the mock API accepts only the seeded admin and member logins`,
+      )
     }
     return HttpResponse.json(sessionFor(user, 1))
   }),
@@ -34,15 +39,12 @@ export const authHandlers = [
   http.post("*/api/auth/refresh", async ({ request }) => {
     const decoded = await decodeRefresh(request)
     if (decoded.status === "failure") return decoded.response
-    const generation = refreshGeneration(decoded.value.refreshToken)
-    const user = findKnownUser()
-    if (generation === undefined || user === undefined) {
-      return errorResponse(
-        401,
-        `Refresh token "${decoded.value.refreshToken}" is not valid — sessions issue tokens as "mock-refresh-<generation>"`,
-      )
+    const claims = decodeMockJwt(decoded.value.refreshToken)
+    const user = claims === undefined ? undefined : usersCollection.findFirst((q) => q.where({ email: claims.email }))
+    if (claims === undefined || user === undefined || !isTokenFresh(claims, Date.now())) {
+      return errorResponse(401, "The refresh token is invalid or has expired — start a new session via /api/auth/login")
     }
-    return HttpResponse.json(sessionFor(user, generation + 1))
+    return HttpResponse.json(sessionFor(user, claims.generation + 1))
   }),
 
   http.post("*/api/auth/register", async ({ request }) => {
@@ -80,13 +82,6 @@ export const authHandlers = [
 
 export const validVerifyToken = "mock-verify-token"
 
-export const sessionTtlSeconds = 900
-
-export const refreshGeneration = (refreshToken: string): number | undefined => {
-  const match = /^mock-refresh-(\d+)$/.exec(refreshToken)
-  return match?.[1] === undefined ? undefined : Number(match[1])
-}
-
 const decodeLogin = decodeRequestBody(LoginRequest)
 const decodeRefresh = decodeRequestBody(RefreshRequest)
 const decodeRegister = decodeRequestBody(RegisterRequest)
@@ -97,12 +92,18 @@ const encodeSession = Schema.encodeSync(Session)
 const encodePasswordReset = Schema.encodeSync(PasswordResetResponse)
 const encodeVerify = Schema.encodeSync(VerifyEmailResponse)
 
-const findKnownUser = (): User | undefined => usersCollection.findFirst((q) => q.where({ email: knownLogin.email }))
+const userForCredentials = (login: LoginRequest): User | undefined => {
+  const known = Object.values(knownLogins).some((pair) => pair.email === login.email && pair.password === login.password)
+  return known ? usersCollection.findFirst((q) => q.where({ email: login.email })) : undefined
+}
 
-const sessionFor = (user: User, generation: number): typeof Session.Encoded =>
-  encodeSession({
-    accessToken: `mock-access-${generation}`,
-    refreshToken: `mock-refresh-${generation}`,
-    expiresIn: sessionTtlSeconds,
+const sessionFor = (user: User, generation: number): typeof Session.Encoded => {
+  const nowSeconds = Math.floor(Date.now() / 1000)
+  const claims = { sub: user.id, email: user.email, role: user.role, generation }
+  return encodeSession({
+    accessToken: encodeMockJwt({ ...claims, exp: nowSeconds + accessTokenTtlSeconds }),
+    refreshToken: encodeMockJwt({ ...claims, exp: nowSeconds + refreshTokenTtlSeconds }),
+    expiresIn: accessTokenTtlSeconds,
     user,
   })
+}

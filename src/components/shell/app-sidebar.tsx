@@ -3,7 +3,7 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import { Link, useRouterState } from "@tanstack/react-router"
 import type { ReactElement } from "react"
 import { useTranslation } from "react-i18next"
-import { isPathActive, isSectionActive, type NavLink, type NavSection, navEntries } from "~/components/shell/nav.ts"
+import { isPathActive, isSectionActive, type NavLink, type NavSection, navEntries, visibleNavEntries } from "~/components/shell/nav.ts"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "~/components/ui/collapsible.tsx"
 import {
   Sidebar,
@@ -17,11 +17,14 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
 } from "~/components/ui/sidebar.tsx"
+import { rolesOf, useAuthStore } from "~/features/auth/store.ts"
 
 /** The `navigation` landmark lives on the inner `<nav>` — the Sidebar wrapper itself is layout, not semantics. */
 export const AppSidebar = (): ReactElement => {
   const { t } = useTranslation()
   const pathname = useRouterState({ select: (state) => state.location.pathname })
+  const session = useAuthStore((state) => state.session)
+  const entries = visibleNavEntries(navEntries, rolesOf(session))
 
   return (
     <Sidebar>
@@ -30,7 +33,7 @@ export const AppSidebar = (): ReactElement => {
           <SidebarGroup>
             <SidebarGroupContent>
               <SidebarMenu>
-                {navEntries.map((entry) =>
+                {entries.map((entry) =>
                   entry.kind === "link" ? (
                     <NavLinkItem key={entry.key} entry={entry} pathname={pathname} />
                   ) : (

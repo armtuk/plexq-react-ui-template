@@ -1,9 +1,11 @@
 import axe from "axe-core"
 import { userEvent } from "vitest/browser"
+import { loginAs } from "~/test/auth.ts"
 import { expect, test } from "~/test/fixtures.browser.ts"
 import { renderRoute } from "~/test/render.tsx"
 
 test("the shell exposes banner, navigation, and main landmarks", async () => {
+  loginAs("admin")
   const { screen } = await renderRoute("/")
   await expect.element(screen.getByRole("banner")).toBeVisible()
   await expect.element(screen.getByRole("navigation", { name: "Main navigation" })).toBeVisible()
@@ -11,6 +13,7 @@ test("the shell exposes banner, navigation, and main landmarks", async () => {
 })
 
 test("the skip link is the first focusable element, appears on focus, and targets the main content", async () => {
+  loginAs("admin")
   const { screen } = await renderRoute("/")
   await expect.element(screen.getByRole("heading", { name: "Dashboard" })).toBeVisible()
   const skipLink = screen.getByRole("link", { name: "Skip to content" })
@@ -23,6 +26,7 @@ test("the skip link is the first focusable element, appears on focus, and target
 })
 
 test("expands and collapses the Company section with the keyboard", async () => {
+  loginAs("admin")
   const { screen } = await renderRoute("/")
   const trigger = screen.getByRole("button", { name: "Company" })
   await expect.element(trigger).toBeVisible()

@@ -1,6 +1,6 @@
 import { Building01Icon } from "@hugeicons/core-free-icons"
 import { describe, expect, it } from "vitest"
-import { isPathActive, isSectionActive, type NavSection } from "~/components/shell/nav.ts"
+import { isPathActive, isSectionActive, type NavSection, navEntries, visibleNavEntries } from "~/components/shell/nav.ts"
 
 const companySection: NavSection = {
   kind: "section",
@@ -29,6 +29,34 @@ describe("isPathActive", () => {
   it("does not treat the root link as active for every path", () => {
     expect(isPathActive("/about", "/")).toBe(false)
     expect(isPathActive("/", "/")).toBe(true)
+  })
+})
+
+describe("visibleNavEntries", () => {
+  const keysFor = (roles: ReadonlyArray<"admin" | "member">): string[] => visibleNavEntries(navEntries, roles).map((entry) => entry.key)
+
+  it("shows the admin entry to admins", () => {
+    expect(keysFor(["admin"])).toEqual(["dashboard", "admin", "company"])
+  })
+
+  it("hides the admin entry from members", () => {
+    expect(keysFor(["member"])).toEqual(["dashboard", "company"])
+  })
+
+  it("hides the admin entry when unauthenticated", () => {
+    expect(keysFor([])).toEqual(["dashboard", "company"])
+  })
+
+  it("drops a section entirely when every child is role-hidden", () => {
+    const gated: NavSection = {
+      kind: "section",
+      key: "secrets",
+      label: ($) => $.nav.company,
+      icon: Building01Icon,
+      items: [{ key: "vault", label: ($) => $.nav.about, to: "/about", requiredRole: "admin" }],
+    }
+    expect(visibleNavEntries([gated], ["member"])).toEqual([])
+    expect(visibleNavEntries([gated], ["admin"])).toHaveLength(1)
   })
 })
 

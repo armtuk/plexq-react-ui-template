@@ -1,4 +1,4 @@
-import { HttpClient, type HttpClientError } from "@effect/platform"
+import { HttpClient, type HttpClientError, HttpClientRequest } from "@effect/platform"
 import { Effect, Schema } from "effect"
 import { describe, expect, it } from "vitest"
 import { User } from "~/features/users/schema.ts"
@@ -6,6 +6,7 @@ import { ApiError, runEffect } from "~/lib/runtime.ts"
 import { type Paginated, paginated } from "~/lib/schema.ts"
 import { serverErrorOnceOn } from "~/mocks/scenarios.ts"
 import { server } from "~/mocks/server.ts"
+import { mintAccessToken } from "~/test/auth.ts"
 import { clearUnhandledRequests, readUnhandledRequests } from "~/test/msw-unhandled.ts"
 
 const decodeUsersPage = Schema.decodeUnknownSync(paginated(User))
@@ -13,7 +14,8 @@ const decodeUsersPage = Schema.decodeUnknownSync(paginated(User))
 const fetchUsersPage: Effect.Effect<Paginated<User>, ApiError | HttpClientError.HttpClientError, HttpClient.HttpClient> = Effect.gen(
   function* () {
     const client = yield* HttpClient.HttpClient
-    const response = yield* client.get("http://localhost/api/users")
+    const request = HttpClientRequest.get("http://localhost/api/users").pipe(HttpClientRequest.bearerToken(mintAccessToken("admin")))
+    const response = yield* client.execute(request)
     if (response.status >= 400) {
       return yield* Effect.fail(new ApiError({ status: response.status, message: `GET /api/users failed with status ${response.status}` }))
     }

@@ -6,14 +6,13 @@ export const locales = { en: "English", fr: "Français" } as const
 
 export type Language = keyof typeof locales
 
-/** The slice that survives a reload — session state is deliberately not part of it. */
+/** The slice that survives a reload — session state lives in `~/features/auth/store.ts`, in memory only. */
 export interface PersistedPrefs {
   language: Language
   sidebarOpen: boolean
 }
 
 export interface PrefsStore extends PersistedPrefs {
-  session: null
   setLanguage: (language: Language) => void
   setSidebarOpen: (sidebarOpen: boolean) => void
 }
@@ -36,7 +35,6 @@ export const usePrefsStore = create<PrefsStore>()(
   persist(
     (set) => ({
       ...defaultPersistedPrefs,
-      session: null,
       setLanguage: (language: Language): void => {
         set({ language })
       },

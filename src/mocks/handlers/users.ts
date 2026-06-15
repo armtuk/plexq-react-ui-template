@@ -4,7 +4,7 @@ import { User } from "~/features/users/schema.ts"
 import { applyFilter, applySort, paginate, type SortDirection, sortDirections } from "~/lib/pagination.ts"
 import { paginated } from "~/lib/schema.ts"
 import { usersCollection } from "~/mocks/db.ts"
-import { errorResponse } from "~/mocks/handlers/respond.ts"
+import { errorResponse, requireAuth } from "~/mocks/handlers/respond.ts"
 
 /**
  * GET /api/users?page&pageSize&q&sort&dir and GET /api/users/:id.
@@ -14,6 +14,8 @@ import { errorResponse } from "~/mocks/handlers/respond.ts"
 // Paths are origin-agnostic ("*/api/…") so the same handlers match in the browser worker, the node server, and Playwright's page.route.
 export const usersHandlers = [
   http.get("*/api/users", ({ request }) => {
+    const auth = requireAuth(request)
+    if (auth.status === "failure") return auth.response
     const params = readListParams(new URL(request.url).searchParams)
     const rows = usersCollection.all()
     const result = paginate(
@@ -24,7 +26,9 @@ export const usersHandlers = [
     return HttpResponse.json(encodeUsersPage(result))
   }),
 
-  http.get("*/api/users/:id", ({ params }) => {
+  http.get("*/api/users/:id", ({ request, params }) => {
+    const auth = requireAuth(request)
+    if (auth.status === "failure") return auth.response
     const id = String(params.id)
     const user = usersCollection.all().find((user) => user.id === id)
     return user === undefined ? errorResponse(404, `User "${id}" was not found`) : HttpResponse.json(encodeUser(user))

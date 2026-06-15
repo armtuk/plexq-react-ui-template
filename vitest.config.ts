@@ -19,6 +19,8 @@ export default mergeConfig(
             environment: "node",
             include: ["src/**/*.logic.test.ts"],
             setupFiles: ["src/test/setup.node.ts"],
+            // Node's fetch rejects relative URLs, so the api-effect modules need an absolute base here.
+            env: { VITE_API_URL: "http://localhost/api" },
           },
         },
         {

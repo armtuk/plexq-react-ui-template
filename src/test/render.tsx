@@ -3,6 +3,7 @@ import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/rea
 import type { ReactElement, ReactNode } from "react"
 import { I18nextProvider } from "react-i18next"
 import { type RenderResult, render } from "vitest-browser-react"
+import { auth } from "~/features/auth/auth.ts"
 import { routeTree } from "~/routeTree.gen.ts"
 import { testI18n } from "~/test/i18n.ts"
 
@@ -33,7 +34,7 @@ export const renderRoute = async (path: string): Promise<RenderRouteResult> => {
 const freshQueryClient = (): QueryClient => new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })
 
 const buildTestRouter = (queryClient: QueryClient, path: string) =>
-  createRouter({ routeTree, context: { queryClient }, history: createMemoryHistory({ initialEntries: [path] }) })
+  createRouter({ routeTree, context: { queryClient, auth }, history: createMemoryHistory({ initialEntries: [path] }) })
 
 type TestRouter = ReturnType<typeof buildTestRouter>
 
